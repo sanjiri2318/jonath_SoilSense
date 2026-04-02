@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SoilSense — Soil Health & Plant Intelligence</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="loader" class="loader">
+    <div class="loader-inner">
+      <div class="leaf-spin">🌱</div>
+      <p>Initializing SoilSense...</p>
+    </div>
+  </div>
+
+  <!-- Sidebar Navigation -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">🌱</span>
+      <span class="logo-text">SoilSense</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#" class="nav-link active" data-page="home"><span class="nav-icon">🏠</span><span>Home</span></a></li>
+      <li><a href="#" class="nav-link" data-page="input"><span class="nav-icon">🌾</span><span>Soil Input</span></a></li>
+      <li><a href="#" class="nav-link" data-page="dashboard"><span class="nav-icon">📊</span><span>Dashboard</span></a></li>
+      <li><a href="#" class="nav-link" data-page="recommendations"><span class="nav-icon">🌿</span><span>Recommendations</span></a></li>
+      <li><a href="#" class="nav-link" data-page="history"><span class="nav-icon">📅</span><span>History</span></a></li>
+    </ul>
+    <div class="sidebar-bottom">
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+        <span id="themeIcon">☀️</span>
+        <span id="themeLabel">Light Mode</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Top Bar -->
+  <header class="mobile-header">
+    <button class="hamburger" id="hamburger">☰</button>
+    <span class="mobile-logo">🌱 SoilSense</span>
+    <button class="theme-toggle-mobile" id="themeToggleMobile">☀️</button>
+  </header>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- ═══════════════ HOME PAGE ═══════════════ -->
+    <section class="page active" id="page-home">
+      <div class="hero">
+        <div class="hero-text">
+          <div class="hero-badge">🌍 Smart Agriculture Platform</div>
+          <h1 class="hero-title">Know Your Soil.<br/><em>Grow With Purpose.</em></h1>
+          <p class="hero-sub">Enter your soil parameters and instantly receive science-backed plant recommendations, watering schedules, and fertilizer guidance.</p>
+          <div class="hero-actions">
+            <button class="btn-primary" onclick="navigateTo('input')">Start Analysis →</button>
+            <button class="btn-ghost" onclick="navigateTo('dashboard')">View Dashboard</button>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="orbit-ring ring1"></div>
+          <div class="orbit-ring ring2"></div>
+          <div class="orbit-ring ring3"></div>
+          <div class="hero-globe">🌾</div>
+          <div class="float-card fc1"><span>pH</span><strong>6.8</strong></div>
+          <div class="float-card fc2"><span>Moisture</span><strong>65%</strong></div>
+          <div class="float-card fc3"><span>N-P-K</span><strong>Balanced</strong></div>
+        </div>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card" onclick="navigateTo('input')">
+          <div class="feature-icon">🌾</div>
+          <h3>Soil Analysis</h3>
+          <p>Input 7 key parameters for a comprehensive soil health profile</p>
+        </div>
+        <div class="feature-card" onclick="navigateTo('recommendations')">
+          <div class="feature-icon">🌿</div>
+          <h3>Plant Intelligence</h3>
+          <p>Rule-based engine matching your soil to 20+ crop varieties</p>
+        </div>
+        <div class="feature-card" onclick="navigateTo('dashboard')">
+          <div class="feature-icon">📊</div>
+          <h3>Live Dashboard</h3>
+          <p>Visual charts for all your soil metrics and recommendations</p>
+        </div>
+        <div class="feature-card" onclick="navigateTo('history')">
+          <div class="feature-icon">📅</div>
+          <h3>History Tracking</h3>
+          <p>Daily logs stored locally — track your soil over time</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ INPUT PAGE ═══════════════ -->
+    <section class="page" id="page-input">
+      <div class="page-header">
+        <h2 class="page-title">🌾 Soil Parameter Input</h2>
+        <p class="page-sub">Fill in your soil readings for analysis</p>
+      </div>
+
+      <div class="alert-zone" id="alertZone"></div>
+
+      <form class="input-form" id="soilForm" onsubmit="return false;">
+        <div class="form-grid">
+          <!-- Moisture -->
+          <div class="input-card">
+            <div class="input-label-row">
+              <label>💧 Soil Moisture</label>
+              <span class="input-badge" id="badge-moisture">–</span>
+            </div>
+            <input type="range" class="slider" id="moisture" min="0" max="100" value="50" oninput="updateBadge('moisture', this.value, '%')" />
+            <div class="slider-track-labels"><span>0%</span><span>50%</span><span>100%</span></div>
+            <input type="number" class="num-input" id="moisture-num" min="0" max="100" value="50" placeholder="0–100" oninput="syncSlider('moisture', this.value)" />
+          </div>
+
+          <!-- pH -->
+          <div class="input-card">
+            <div class="input-label-row">
+              <label>⚗️ pH Value</label>
+              <span class="input-badge" id="badge-ph">–</span>
+            </div>
+            <input type="range" class="slider" id="ph" min="0" max="14" step="0.1" value="6.5" oninput="updateBadge('ph', this.value, '')" />
+            <div class="slider-track-labels"><span>0</span><span>7</span><span>14</span></div>
+            <input type="number" class="num-input" id="ph-num" min="0" max="14" step="0.1" value="6.5" placeholder="0–14" oninput="syncSlider('ph', this.value)" />
+          </div>
+
+          <!-- Nitrogen -->
+          <div class="input-card">
+            <div class="input-label-row">
+              <label>🟦 Nitrogen (N)</label>
+              <span class="input-badge" id="badge-nitrogen">–</span>
+            </div>
+            <input type="range" class="slider" id="nitrogen" min="0" max="140" value="60" oninput="updateBadge('nitrogen', this.value, ' kg/ha')" />
+            <div class="slider-track-labels"><span>0</span><span>70</span><span>140</span></div>
+            <input type="number" class="num-input" id="nitrogen-num" min="0" max="140" value="60" placeholder="0–140 kg/ha" oninput="syncSlider('nitrogen', this.value)" />
+          </div>
+
+          <!-- Phosphorus -->
+          <div class="input-card">
+            <div class="input-label-row">
+              <label>🟧 Phosphorus (P)</label>
+              <span class="input-badge" id="badge-phosphorus">–</span>
+            </div>
+            <input type="range" class="slider" id="phosphorus" min="0" max="145" value="50" oninput="updateBadge('phosphorus', this.value, ' kg/ha')" />
+            <div class="slider-track-labels"><span>0</span><span>72</span><span>145</span></div>
+            <input type="number" class="num-input" id="phosphorus-num" min="0" max="145" value="50" placeholder="0–145 kg/ha" oninput="syncSlider('phosphorus', this.value)" />
+          </div>
+
+          <!-- Potassium -->
+          <div class="input-card">
+            <div class="input-label-row">
+              <label>🟩 Potassium (K)</label>
+              <span class="input-badge" id="badge-potassium">–</span>
+            </div>
+            <input type="range" class="slider" id="potassium" min="0" max="205" value="80" oninput="updateBadge('potassium', this.value, ' kg/ha')" />
+            <div class="slider-track-labels"><span>0</span><span>102</span><span>205</span></div>
+            <input type="number" class="num-input" id="potassium-num" min="0" max="205" value="80" placeholder="0–205 kg/ha" oninput="syncSlider('potassium', this.value)" />
+          </div>
+
+          <!-- Temperature -->
+          <div class="input-card">
+            <div class="input-label-row">
+              <label>🌡️ Temperature</label>
+              <span class="input-badge" id="badge-temperature">–</span>
+            </div>
+            <input type="range" class="slider" id="temperature" min="0" max="50" value="25" oninput="updateBadge('temperature', this.value, '°C')" />
+            <div class="slider-track-labels"><span>0°C</span><span>25°C</span><span>50°C</span></div>
+            <input type="number" class="num-input" id="temperature-num" min="0" max="50" value="25" placeholder="0–50 °C" oninput="syncSlider('temperature', this.value)" />
+          </div>
+
+          <!-- Humidity -->
+          <div class="input-card">
+            <div class="input-label-row">
+              <label>💨 Humidity</label>
+              <span class="input-badge" id="badge-humidity">–</span>
+            </div>
+            <input type="range" class="slider" id="humidity" min="0" max="100" value="70" oninput="updateBadge('humidity', this.value, '%')" />
+            <div class="slider-track-labels"><span>0%</span><span>50%</span><span>100%</span></div>
+            <input type="number" class="num-input" id="humidity-num" min="0" max="100" value="70" placeholder="0–100%" oninput="syncSlider('humidity', this.value)" />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-primary" id="analyzeBtn" onclick="analyzeData()">🔍 Analyze Soil</button>
+          <button type="button" class="btn-ghost" onclick="resetForm()">↺ Reset</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ═══════════════ DASHBOARD PAGE ═══════════════ -->
+    <section class="page" id="page-dashboard">
+      <div class="page-header">
+        <h2 class="page-title">📊 Dashboard</h2>
+        <p class="page-sub">Visual overview of your soil analysis</p>
+      </div>
+
+      <div class="no-data-msg" id="dashNoData">
+        <div class="empty-icon">📋</div>
+        <p>No data yet — run a soil analysis first!</p>
+        <button class="btn-primary" onclick="navigateTo('input')">Go to Input →</button>
+      </div>
+
+      <div class="dashboard-content" id="dashContent" style="display:none">
+        <!-- Stat Cards -->
+        <div class="stat-grid" id="statGrid"></div>
+
+        <!-- Charts Row -->
+        <div class="charts-row">
+          <div class="chart-card">
+            <h3>NPK Levels</h3>
+            <canvas id="npkChart" height="220"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3>Soil Parameters Radar</h3>
+            <canvas id="radarChart" height="220"></canvas>
+          </div>
+        </div>
+
+        <!-- Soil Health Score -->
+        <div class="score-card" id="healthScoreCard">
+          <div class="score-left">
+            <h3>🌡️ Soil Health Score</h3>
+            <p id="scoreDescription">—</p>
+          </div>
+          <div class="score-right">
+            <div class="score-circle" id="scoreCircle">
+              <span id="scoreValue">–</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ RECOMMENDATIONS PAGE ═══════════════ -->
+    <section class="page" id="page-recommendations">
+      <div class="page-header">
+        <h2 class="page-title">🌿 Smart Recommendations</h2>
+        <p class="page-sub">Plants, watering, fertilizer & sunlight guidance</p>
+      </div>
+
+      <div class="no-data-msg" id="recNoData">
+        <div class="empty-icon">🌱</div>
+        <p>Analyze your soil first to see recommendations!</p>
+        <button class="btn-primary" onclick="navigateTo('input')">Analyze Now →</button>
+      </div>
+
+      <div class="rec-content" id="recContent" style="display:none">
+        <!-- Plants Section -->
+        <div class="rec-section">
+          <h3 class="rec-section-title">🌾 Recommended Plants</h3>
+          <div class="plant-grid" id="plantGrid"></div>
+        </div>
+
+        <!-- Watering -->
+        <div class="rec-section">
+          <h3 class="rec-section-title">💧 Watering Schedule</h3>
+          <div class="info-card watering-card" id="wateringCard"></div>
+        </div>
+
+        <!-- Fertilizer -->
+        <div class="rec-section">
+          <h3 class="rec-section-title">🧪 Fertilizer Recommendations</h3>
+          <div class="fertilizer-grid" id="fertilizerGrid"></div>
+        </div>
+
+        <!-- Sunlight -->
+        <div class="rec-section">
+          <h3 class="rec-section-title">☀️ Sunlight Requirements</h3>
+          <div class="sunlight-bar-container" id="sunlightContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ HISTORY PAGE ═══════════════ -->
+    <section class="page" id="page-history">
+      <div class="page-header">
+        <h2 class="page-title">📅 Analysis History</h2>
+        <p class="page-sub">Daily soil tracking — stored in your browser</p>
+      </div>
+
+      <div class="history-actions">
+        <button class="btn-ghost small" onclick="clearHistory()">🗑️ Clear All</button>
+      </div>
+
+      <div class="no-data-msg" id="histNoData">
+        <div class="empty-icon">📅</div>
+        <p>No history yet. Analyze soil to start tracking.</p>
+        <button class="btn-primary" onclick="navigateTo('input')">Start Now →</button>
+      </div>
+
+      <div class="history-content" id="histContent" style="display:none">
+        <div class="chart-card full-width">
+          <h3>Moisture & pH Over Time</h3>
+          <canvas id="historyChart" height="200"></canvas>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
